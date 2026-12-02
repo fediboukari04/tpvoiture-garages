@@ -20,6 +20,8 @@ public class Voiture {
 	private final String immatriculation;
 	@ToString.Exclude // On ne veut pas afficher les stationnements dans toString
 	private final List<Stationnement> myStationnements = new LinkedList<>();
+	private final Set<Garage> myGaragesVisites = new HashSet<>();
+	private final Map<Garage, List<Stationnement>> stationnementsParGarage = new LinkedHashMap<>();
 
 	/**
 	 * Fait rentrer la voiture au garage
@@ -30,9 +32,13 @@ public class Voiture {
 	 */
 	public void entreAuGarage(Garage g) throws IllegalStateException {
 		// Et si la voiture est déjà dans un garage ?
-
+		if (estDansUnGarage()) {
+			throw new IllegalStateException("La voiture est déjà dans un garage");
+		}
 		Stationnement s = new Stationnement(this, g);
 		myStationnements.add(s);
+		myGaragesVisites.add(g);
+		stationnementsParGarage.computeIfAbsent(g, garage -> new ArrayList<>()).add(s);
 	}
 
 	/**
@@ -42,10 +48,15 @@ public class Voiture {
 	 * @throws IllegalStateException si la voiture n'est pas dans un garage
 	 */
 	public void sortDuGarage() throws IllegalStateException {
-		throw new UnsupportedOperationException("Pas encore implémenté");
 		// TODO: Implémenter cette méthode
+		if (!estDansUnGarage()) {
+			throw new IllegalStateException("La voiture n'est pas dans un garage");
+		}
+
 		// Trouver le dernier stationnement de la voiture
+		Stationnement dernierStationnement = myStationnements.get(myStationnements.size() - 1);
 		// Terminer ce stationnement
+		dernierStationnement.terminer();
 	}
 
 	/**
@@ -55,7 +66,7 @@ public class Voiture {
 	 */
 	public Set<Garage> garagesVisites() {
 		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		return new HashSet<>(myGaragesVisites);
 	}
 
 	/**
@@ -65,8 +76,12 @@ public class Voiture {
 	 */
 	public boolean estDansUnGarage() {
 		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
 		// Vrai si il y a des stationnements et le dernier stationnement est en cours
+		if (myStationnements.isEmpty()) {
+			return false;
+		}
+		Stationnement dernierStationnement = myStationnements.get(myStationnements.size() - 1);
+		return dernierStationnement.estEnCours();
 	}
 
 	/**
@@ -89,8 +104,14 @@ public class Voiture {
 
 	public void imprimeStationnements(PrintStream out) {
 		// TODO: Implémenter cette méthode
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		
 		// Utiliser les méthodes toString() de Garage et Stationnement
+		for (Map.Entry<Garage, List<Stationnement>> entry : stationnementsParGarage.entrySet()) {
+			out.println(entry.getKey().toString() + ":");
+			for (Stationnement s : entry.getValue()) {
+				out.println("\t" + s.toString());
+			}
+		}
 
 	}
 
